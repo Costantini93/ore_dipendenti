@@ -193,10 +193,75 @@ async function cleanupRemovedUsers() {
     }
 }
 
+// Import one-shot: orari di Umesh per novembre 2026 da foglio cartaceo
+async function seedUmeshNovember2026() {
+    const FLAG_KEY = 'seed_umesh_nov2026_v1';
+    if (localStorage.getItem(FLAG_KEY) === 'done') return;
+    if (typeof firebase === 'undefined' || !dbRef) return;
+
+    const newEntries = {
+        '2026-11-01': { type: 'work', startTime: '12:00', endTime: '22:00' },
+        '2026-11-02': { type: 'work', startTime: '12:00', endTime: '23:00' },
+        '2026-11-04': { type: 'work', startTime: '11:30', endTime: '22:30' },
+        '2026-11-05': { type: 'work', startTime: '10:00', endTime: '22:00' },
+        '2026-11-06': { type: 'work', startTime: '12:00', endTime: '22:30' },
+        '2026-11-07': { type: 'work', startTime: '12:00', endTime: '21:30' },
+        '2026-11-08': { type: 'work', startTime: '12:00', endTime: '22:00' },
+        '2026-11-10': { type: 'work', startTime: '12:00', endTime: '22:00' },
+        '2026-11-11': { type: 'work', startTime: '12:30', endTime: '22:00' },
+        '2026-11-12': { type: 'work', startTime: '12:00', endTime: '22:00' },
+        '2026-11-13': { type: 'work', startTime: '12:30', endTime: '22:30' },
+        '2026-11-14': { type: 'work', startTime: '12:30', endTime: '22:30' },
+        '2026-11-15': { type: 'work', startTime: '13:00', endTime: '22:00' },
+        '2026-11-17': { type: 'work', startTime: '10:30', endTime: '18:30' },
+        '2026-11-18': { type: 'work', startTime: '11:00', endTime: '22:00' },
+        '2026-11-19': { type: 'work', startTime: '13:30', endTime: '22:00' },
+        '2026-11-20': { type: 'work', startTime: '13:00', endTime: '22:30' },
+        '2026-11-21': { type: 'work', startTime: '11:00', endTime: '19:00' },
+        '2026-11-22': { type: 'work', startTime: '13:30', endTime: '22:00' },
+        '2026-11-24': { type: 'work', startTime: '13:00', endTime: '22:00' },
+        '2026-11-25': { type: 'work', startTime: '11:00', endTime: '22:00' },
+        '2026-11-26': { type: 'work', startTime: '12:00', endTime: '22:00' },
+        '2026-11-27': { type: 'work', startTime: '12:30', endTime: '22:30' },
+        '2026-11-28': { type: 'work', startTime: '12:00', endTime: '22:00' }
+    };
+
+    Object.keys(newEntries).forEach(date => {
+        const e = newEntries[date];
+        e.hours = hoursBetween(e.startTime, e.endTime);
+    });
+
+    try {
+        // Non sovrascrive giorni già presenti (es. se Umesh li avesse già inseriti lui stesso)
+        const snap = await dbRef.timeEntries.child('umesh').once('value');
+        const existing = snap.val() || {};
+
+        const toWrite = {};
+        Object.keys(newEntries).forEach(date => {
+            if (!existing[date]) {
+                toWrite[date] = newEntries[date];
+            }
+        });
+
+        if (Object.keys(toWrite).length > 0) {
+            await dbRef.timeEntries.child('umesh').update(toWrite);
+            console.log('✅ Import orari Umesh novembre completato, giorni scritti:', Object.keys(toWrite));
+        } else {
+            console.log('ℹ️ Import orari Umesh novembre: nessun giorno da scrivere (già presenti)');
+        }
+
+        localStorage.setItem(FLAG_KEY, 'done');
+    } catch (err) {
+        console.error('❌ Errore import orari Umesh novembre:', err);
+    }
+}
+
 // Carica dati da Firebase
 async function loadDataFromStorage() {
     // Esegui cleanup utenti rimossi prima di caricare i dati
     await cleanupRemovedUsers();
+    // Import one-shot orari Umesh novembre 2026
+    await seedUmeshNovember2026();
     // Carica password da Firebase
     if (typeof firebase !== 'undefined') {
         try {

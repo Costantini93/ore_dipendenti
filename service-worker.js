@@ -1,10 +1,10 @@
-const CACHE_NAME = 'ore-dipendenti-v22';  // ← Incrementato: cache busting con query string sugli asset (?v=22) per evitare versioni miste
+const CACHE_NAME = 'ore-dipendenti-v23';  // ← Incrementato: import one-shot orari Umesh novembre 2026
 const urlsToCache = [
   './',
   './index.html',
-  './styles.css?v=22',
-  './app.js?v=22',
-  './firebase-config.js?v=22',
+  './styles.css?v=23',
+  './app.js?v=23',
+  './firebase-config.js?v=23',
   './icon-192.png',
   './icon-512.png'
 ];
