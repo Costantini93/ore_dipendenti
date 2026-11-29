@@ -1,10 +1,10 @@
-const CACHE_NAME = 'ore-dipendenti-v25';  // ← Incrementato: fix overflow griglia calendario su Samsung Internet + zoom schermo Android
+const CACHE_NAME = 'ore-dipendenti-v26';  // ← Incrementato: aggiunti Tharindu e Sahas (Cucina), import ore Sahas novembre
 const urlsToCache = [
   './',
   './index.html',
-  './styles.css?v=25',
-  './app.js?v=25',
-  './firebase-config.js?v=25',
+  './styles.css?v=26',
+  './app.js?v=26',
+  './firebase-config.js?v=26',
   './icon-192.png',
   './icon-512.png'
 ];

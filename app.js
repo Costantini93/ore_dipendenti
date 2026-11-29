@@ -128,6 +128,22 @@ const DB = {
             adminScope: 'cucina', // Admin limitato: vede/gestisce solo i dipendenti della sua sede
             contractType: 'fulltime',
             location: 'cucina'
+        },
+        'tharindu': {
+            username: 'tharindu',
+            password: null,
+            name: 'Tharindu',
+            role: 'employee',
+            contractType: 'fulltime',
+            location: 'cucina'
+        },
+        'sahas': {
+            username: 'sahas',
+            password: null,
+            name: 'Sahas',
+            role: 'employee',
+            contractType: 'fulltime',
+            location: 'cucina'
         }
     },
     timeEntries: {}, // Formato: { username: { 'YYYY-MM-DD': { type, startTime, endTime, hours } } }
@@ -259,12 +275,93 @@ async function seedUmeshNovember2026() {
     }
 }
 
+// Import one-shot: orari di Sahas per novembre 2026 da foglio cartaceo
+// NB: righe 19 e 20 mostrano un totale di 10h sul foglio ma gli orari scritti sommano 9h
+// (verificato con Sahas se necessario); importati così come scritti sugli orari.
+async function seedSahasNovember2026() {
+    const FLAG_KEY = 'seed_sahas_nov2026_v1';
+    if (localStorage.getItem(FLAG_KEY) === 'done') return;
+    if (typeof firebase === 'undefined' || !dbRef) return;
+
+    const newEntries = {
+        '2026-11-01': { type: 'work', startTime: '09:30', endTime: '17:30' },
+        '2026-11-02': { type: 'work', startTime: '09:30', endTime: '17:00' },
+        '2026-11-03': { type: 'work', startTime: '09:30', endTime: '22:30' },
+        '2026-11-04': { type: 'work', startTime: '09:30', endTime: '17:30' },
+        '2026-11-05': { type: 'off' },
+        '2026-11-06': { type: 'work', startTime: '09:30', endTime: '17:00' },
+        '2026-11-07': { type: 'work', startTime: '09:30', endTime: '17:00' },
+        '2026-11-08': { type: 'work', startTime: '09:30', endTime: '16:30' },
+        '2026-11-09': { type: 'off' },
+        '2026-11-10': { type: 'work', startTime: '09:30', endTime: '16:30' },
+        '2026-11-11': { type: 'work', startTime: '09:30', endTime: '16:30' },
+        '2026-11-12': { type: 'work', startTime: '09:30', endTime: '16:30' },
+        '2026-11-13': { type: 'work', startTime: '09:30', endTime: '16:30' },
+        '2026-11-14': { type: 'work', startTime: '09:30', endTime: '16:30' },
+        '2026-11-15': { type: 'work', startTime: '10:00', endTime: '17:00' },
+        '2026-11-16': { type: 'work', startTime: '11:00', endTime: '22:00' },
+        '2026-11-17': { type: 'work', startTime: '16:00', endTime: '22:00' },
+        '2026-11-18': { type: 'off' },
+        '2026-11-19': { type: 'work', startTime: '09:30', endTime: '15:30', startTime2: '19:00', endTime2: '22:00' },
+        '2026-11-20': { type: 'work', startTime: '09:30', endTime: '15:00', startTime2: '18:30', endTime2: '22:00' },
+        '2026-11-21': { type: 'work', startTime: '15:00', endTime: '22:00' },
+        '2026-11-22': { type: 'work', startTime: '09:30', endTime: '16:00' },
+        '2026-11-23': { type: 'work', startTime: '11:30', endTime: '22:00' },
+        '2026-11-24': { type: 'work', startTime: '09:30', endTime: '16:30' },
+        '2026-11-25': { type: 'off' },
+        '2026-11-26': { type: 'work', startTime: '09:30', endTime: '15:30', startTime2: '19:00', endTime2: '22:00' },
+        '2026-11-27': { type: 'work', startTime: '09:30', endTime: '16:30' },
+        '2026-11-28': { type: 'off' },
+        '2026-11-29': { type: 'off' }
+    };
+
+    Object.keys(newEntries).forEach(date => {
+        const e = newEntries[date];
+        if (e.type === 'work') {
+            e.hours = hoursBetween(e.startTime, e.endTime);
+            if (e.startTime2 && e.endTime2) {
+                e.hours += hoursBetween(e.startTime2, e.endTime2);
+            }
+        } else {
+            e.hours = 0;
+        }
+    });
+
+    try {
+        const snap = await dbRef.timeEntries.child('sahas').once('value');
+        const existing = snap.val() || {};
+
+        const toWrite = {};
+        Object.keys(newEntries).forEach(date => {
+            if (!existing[date]) {
+                toWrite[date] = newEntries[date];
+            }
+        });
+
+        if (Object.keys(toWrite).length > 0) {
+            await dbRef.timeEntries.child('sahas').update(toWrite);
+            console.log('✅ Import orari Sahas novembre completato, giorni scritti:', Object.keys(toWrite));
+            alert(`Import ore Sahas (novembre): scritti ${Object.keys(toWrite).length} giorni su Firebase.`);
+        } else {
+            console.log('ℹ️ Import orari Sahas novembre: nessun giorno da scrivere (già presenti)');
+            alert('Import ore Sahas (novembre): nessun giorno scritto, risultavano già tutti presenti.');
+        }
+
+        localStorage.setItem(FLAG_KEY, 'done');
+    } catch (err) {
+        console.error('❌ Errore import orari Sahas novembre:', err);
+        alert('Import ore Sahas (novembre) FALLITO: ' + (err && err.message ? err.message : err));
+    }
+}
+
 // Carica dati da Firebase
 async function loadDataFromStorage() {
     // Esegui cleanup utenti rimossi prima di caricare i dati
     await cleanupRemovedUsers();
     // Import one-shot orari Umesh novembre 2026
     await seedUmeshNovember2026();
+    // Import one-shot orari Sahas novembre 2026
+    await seedSahasNovember2026();
     // Carica password da Firebase
     if (typeof firebase !== 'undefined') {
         try {
