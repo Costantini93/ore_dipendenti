@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ore-dipendenti-v19';  // ← Incrementato: fix pannello Gestione Utenti (spazio vuoto su mobile)
+const CACHE_NAME = 'ore-dipendenti-v20';  // ← Incrementato: orario inizio/fine turno ora con menu a tendina invece dell'orologio nativo
 const urlsToCache = [
   './',
   './index.html',

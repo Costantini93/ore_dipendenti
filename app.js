@@ -1131,8 +1131,8 @@ function openTimeModal(dateStr, existingEntry) {
     if (existingEntry) {
         document.querySelector(`input[name="dayType"][value="${existingEntry.type}"]`).checked = true;
         if (existingEntry.type === 'work') {
-            document.getElementById('startTime').value = existingEntry.startTime;
-            document.getElementById('endTime').value = existingEntry.endTime;
+            setTimeSelectValue('startTime', existingEntry.startTime);
+            setTimeSelectValue('endTime', existingEntry.endTime);
             updateCalculatedHours();
         }
         // Mostra pulsante elimina solo per admin
@@ -1207,16 +1207,17 @@ function deleteTimeEntry() {
 function initTimeForm() {
     const form = document.getElementById('timeForm');
     const dayTypeRadios = document.querySelectorAll('input[name="dayType"]');
-    const startTime = document.getElementById('startTime');
-    const endTime = document.getElementById('endTime');
     const deleteBtn = document.getElementById('deleteEntryBtn');
 
     dayTypeRadios.forEach(radio => {
         radio.addEventListener('change', toggleTimeInputs);
     });
 
-    startTime.addEventListener('change', updateCalculatedHours);
-    endTime.addEventListener('change', updateCalculatedHours);
+    // Select ora/minuti: aggiornano il campo nascosto HH:MM e ricalcolano le ore
+    ['startTime', 'endTime'].forEach(prefix => {
+        document.getElementById(`${prefix}Hour`).addEventListener('change', () => syncTimeSelect(prefix));
+        document.getElementById(`${prefix}Minute`).addEventListener('change', () => syncTimeSelect(prefix));
+    });
 
     form.addEventListener('submit', (e) => {
         e.preventDefault();
@@ -1235,6 +1236,22 @@ function toggleTimeInputs() {
     } else {
         timeInputs.style.display = 'none';
     }
+}
+
+// Combina i select ora/minuti (es. 'startTime') nel campo nascosto HH:MM e ricalcola le ore
+function syncTimeSelect(prefix) {
+    const hour = document.getElementById(`${prefix}Hour`).value;
+    const minute = document.getElementById(`${prefix}Minute`).value;
+    document.getElementById(prefix).value = (hour && minute) ? `${hour}:${minute}` : '';
+    updateCalculatedHours();
+}
+
+// Imposta i select ora/minuti a partire da un valore HH:MM salvato
+function setTimeSelectValue(prefix, value) {
+    const [hour, minute] = (value || '').split(':');
+    document.getElementById(`${prefix}Hour`).value = hour || '';
+    document.getElementById(`${prefix}Minute`).value = minute || '';
+    document.getElementById(prefix).value = value || '';
 }
 
 function updateCalculatedHours() {

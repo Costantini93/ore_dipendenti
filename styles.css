@@ -1099,6 +1099,23 @@ body.dark-mode .total-info {
     gap: 1rem;
 }
 
+.time-select-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.time-select-group .time-select {
+    flex: 1;
+    min-width: 0;
+}
+
+.time-select-sep {
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+}
+
 .hours-display {
     background: var(--bg-glass);
     backdrop-filter: blur(8px);
