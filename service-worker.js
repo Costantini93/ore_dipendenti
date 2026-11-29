@@ -1,10 +1,10 @@
-const CACHE_NAME = 'ore-dipendenti-v21';  // ← Incrementato: supporto turno spezzato (due turni nello stesso giorno)
+const CACHE_NAME = 'ore-dipendenti-v22';  // ← Incrementato: cache busting con query string sugli asset (?v=22) per evitare versioni miste
 const urlsToCache = [
   './',
   './index.html',
-  './styles.css',
-  './app.js',
-  './firebase-config.js',
+  './styles.css?v=22',
+  './app.js?v=22',
+  './firebase-config.js?v=22',
   './icon-192.png',
   './icon-512.png'
 ];
