@@ -1,10 +1,10 @@
-const CACHE_NAME = 'ore-dipendenti-v27';  // ← Incrementato: Gestione Utenti ora ricarica la lista ad ogni apertura
+const CACHE_NAME = 'ore-dipendenti-v28';  // ← Incrementato: import ore Tharindu novembre
 const urlsToCache = [
   './',
   './index.html',
-  './styles.css?v=27',
-  './app.js?v=27',
-  './firebase-config.js?v=27',
+  './styles.css?v=28',
+  './app.js?v=28',
+  './firebase-config.js?v=28',
   './icon-192.png',
   './icon-512.png'
 ];

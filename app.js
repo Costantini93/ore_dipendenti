@@ -354,6 +354,84 @@ async function seedSahasNovember2026() {
     }
 }
 
+// Import one-shot: orari di Tharindu per novembre 2026 da foglio cartaceo
+// (letture incrociate con i subtotali scritti a margine: 59 per i giorni 1-9, 38 per i giorni 10-17)
+async function seedTharinduNovember2026() {
+    const FLAG_KEY = 'seed_tharindu_nov2026_v1';
+    if (localStorage.getItem(FLAG_KEY) === 'done') return;
+    if (typeof firebase === 'undefined' || !dbRef) return;
+
+    const newEntries = {
+        '2026-11-01': { type: 'work', startTime: '11:30', endTime: '15:00' },
+        '2026-11-02': { type: 'work', startTime: '09:30', endTime: '11:00', startTime2: '19:00', endTime2: '23:00' },
+        '2026-11-03': { type: 'work', startTime: '09:30', endTime: '15:00', startTime2: '18:30', endTime2: '22:30' },
+        '2026-11-04': { type: 'work', startTime: '15:00', endTime: '22:30' },
+        '2026-11-05': { type: 'work', startTime: '09:00', endTime: '15:00', startTime2: '19:00', endTime2: '22:00' },
+        '2026-11-06': { type: 'work', startTime: '09:30', endTime: '12:30', startTime2: '17:00', endTime2: '22:30' },
+        '2026-11-07': { type: 'work', startTime: '09:30', endTime: '14:00', startTime2: '18:00', endTime2: '22:30' },
+        '2026-11-08': { type: 'work', startTime: '09:30', endTime: '12:00', startTime2: '17:30', endTime2: '22:00' },
+        '2026-11-09': { type: 'off' },
+        '2026-11-10': { type: 'work', startTime: '09:30', endTime: '12:30', startTime2: '18:00', endTime2: '22:30' },
+        '2026-11-11': { type: 'work', startTime: '15:00', endTime: '22:30' },
+        '2026-11-12': { type: 'work', startTime: '15:00', endTime: '22:00' },
+        '2026-11-13': { type: 'work', startTime: '17:00', endTime: '22:00' },
+        '2026-11-14': { type: 'work', startTime: '17:00', endTime: '22:30' },
+        '2026-11-15': { type: 'work', startTime: '15:00', endTime: '22:30' },
+        '2026-11-16': { type: 'work', startTime: '16:00', endTime: '22:00' },
+        '2026-11-17': { type: 'work', startTime: '09:30', endTime: '15:00', startTime2: '18:30', endTime2: '22:00' },
+        '2026-11-18': { type: 'work', startTime: '09:30', endTime: '14:30', startTime2: '19:00', endTime2: '22:30' },
+        '2026-11-19': { type: 'off' },
+        '2026-11-20': { type: 'work', startTime: '09:30', endTime: '12:00', startTime2: '18:00', endTime2: '20:00' },
+        '2026-11-21': { type: 'work', startTime: '09:30', endTime: '15:00', startTime2: '19:00', endTime2: '22:30' },
+        '2026-11-22': { type: 'work', startTime: '18:00', endTime: '22:00' },
+        '2026-11-23': { type: 'work', startTime: '09:30', endTime: '15:30', startTime2: '19:00', endTime2: '22:00' },
+        '2026-11-24': { type: 'work', startTime: '16:30', endTime: '22:00' },
+        '2026-11-25': { type: 'work', startTime: '09:00', endTime: '14:30' },
+        '2026-11-26': { type: 'off' },
+        '2026-11-27': { type: 'off' },
+        '2026-11-28': { type: 'work', startTime: '18:00', endTime: '22:30' },
+        '2026-11-29': { type: 'work', startTime: '17:00', endTime: '22:30' }
+    };
+
+    Object.keys(newEntries).forEach(date => {
+        const e = newEntries[date];
+        if (e.type === 'work') {
+            e.hours = hoursBetween(e.startTime, e.endTime);
+            if (e.startTime2 && e.endTime2) {
+                e.hours += hoursBetween(e.startTime2, e.endTime2);
+            }
+        } else {
+            e.hours = 0;
+        }
+    });
+
+    try {
+        const snap = await dbRef.timeEntries.child('tharindu').once('value');
+        const existing = snap.val() || {};
+
+        const toWrite = {};
+        Object.keys(newEntries).forEach(date => {
+            if (!existing[date]) {
+                toWrite[date] = newEntries[date];
+            }
+        });
+
+        if (Object.keys(toWrite).length > 0) {
+            await dbRef.timeEntries.child('tharindu').update(toWrite);
+            console.log('✅ Import orari Tharindu novembre completato, giorni scritti:', Object.keys(toWrite));
+            alert(`Import ore Tharindu (novembre): scritti ${Object.keys(toWrite).length} giorni su Firebase.`);
+        } else {
+            console.log('ℹ️ Import orari Tharindu novembre: nessun giorno da scrivere (già presenti)');
+            alert('Import ore Tharindu (novembre): nessun giorno scritto, risultavano già tutti presenti.');
+        }
+
+        localStorage.setItem(FLAG_KEY, 'done');
+    } catch (err) {
+        console.error('❌ Errore import orari Tharindu novembre:', err);
+        alert('Import ore Tharindu (novembre) FALLITO: ' + (err && err.message ? err.message : err));
+    }
+}
+
 // Carica dati da Firebase
 async function loadDataFromStorage() {
     // Esegui cleanup utenti rimossi prima di caricare i dati
@@ -362,6 +440,8 @@ async function loadDataFromStorage() {
     await seedUmeshNovember2026();
     // Import one-shot orari Sahas novembre 2026
     await seedSahasNovember2026();
+    // Import one-shot orari Tharindu novembre 2026
+    await seedTharinduNovember2026();
     // Carica password da Firebase
     if (typeof firebase !== 'undefined') {
         try {
