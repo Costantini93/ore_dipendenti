@@ -1116,6 +1116,33 @@ body.dark-mode .total-info {
     color: var(--text-secondary);
 }
 
+.split-shift-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.875rem 1.25rem;
+    background: var(--bg-glass);
+    backdrop-filter: blur(8px);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-glass);
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.split-shift-toggle input[type="checkbox"] {
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: var(--primary-color);
+    cursor: pointer;
+}
+
+#splitShiftInputs {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
 .hours-display {
     background: var(--bg-glass);
     backdrop-filter: blur(8px);

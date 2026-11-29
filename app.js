@@ -1076,7 +1076,7 @@ function renderCalendar() {
 
                 const time = document.createElement('div');
                 time.className = 'day-time';
-                time.innerHTML = `${entry.startTime}<br>-<br>${entry.endTime}`;
+                time.innerHTML = getShiftSegments(entry).map(s => `${s.start}-${s.end}`).join('<br>');
                 dayInfo.appendChild(time);
             } else {
                 const type = document.createElement('div');
@@ -1133,6 +1133,13 @@ function openTimeModal(dateStr, existingEntry) {
         if (existingEntry.type === 'work') {
             setTimeSelectValue('startTime', existingEntry.startTime);
             setTimeSelectValue('endTime', existingEntry.endTime);
+
+            const isSplit = !!(existingEntry.startTime2 && existingEntry.endTime2);
+            document.getElementById('splitShiftToggle').checked = isSplit;
+            setTimeSelectValue('startTime2', existingEntry.startTime2 || '');
+            setTimeSelectValue('endTime2', existingEntry.endTime2 || '');
+            document.getElementById('splitShiftInputs').style.display = isSplit ? 'flex' : 'none';
+
             updateCalculatedHours();
         }
         // Mostra pulsante elimina solo per admin
@@ -1143,6 +1150,7 @@ function openTimeModal(dateStr, existingEntry) {
         form.reset();
         document.querySelector('input[name="dayType"][value="work"]').checked = true;
         document.getElementById('deleteEntryBtn').style.display = 'none';
+        document.getElementById('splitShiftInputs').style.display = 'none';
     }
 
     toggleTimeInputs();
@@ -1214,10 +1222,12 @@ function initTimeForm() {
     });
 
     // Select ora/minuti: aggiornano il campo nascosto HH:MM e ricalcolano le ore
-    ['startTime', 'endTime'].forEach(prefix => {
+    ['startTime', 'endTime', 'startTime2', 'endTime2'].forEach(prefix => {
         document.getElementById(`${prefix}Hour`).addEventListener('change', () => syncTimeSelect(prefix));
         document.getElementById(`${prefix}Minute`).addEventListener('change', () => syncTimeSelect(prefix));
     });
+
+    document.getElementById('splitShiftToggle').addEventListener('change', toggleSplitShiftInputs);
 
     form.addEventListener('submit', (e) => {
         e.preventDefault();
@@ -1230,12 +1240,25 @@ function initTimeForm() {
 function toggleTimeInputs() {
     const dayType = document.querySelector('input[name="dayType"]:checked').value;
     const timeInputs = document.getElementById('timeInputs');
-    
+
     if (dayType === 'work') {
         timeInputs.style.display = 'flex';
     } else {
         timeInputs.style.display = 'none';
     }
+}
+
+// Mostra/nasconde i campi del secondo turno (spezzato) e azzera quelli nascosti
+function toggleSplitShiftInputs() {
+    const isSplit = document.getElementById('splitShiftToggle').checked;
+    document.getElementById('splitShiftInputs').style.display = isSplit ? 'flex' : 'none';
+
+    if (!isSplit) {
+        setTimeSelectValue('startTime2', '');
+        setTimeSelectValue('endTime2', '');
+    }
+
+    updateCalculatedHours();
 }
 
 // Combina i select ora/minuti (es. 'startTime') nel campo nascosto HH:MM e ricalcola le ore
@@ -1258,22 +1281,43 @@ function updateCalculatedHours() {
     const startTime = document.getElementById('startTime').value;
     const endTime = document.getElementById('endTime').value;
 
+    let hours = 0;
     if (startTime && endTime) {
-        const start = parseTime(startTime);
-        const end = parseTime(endTime);
-        
-        let hours = end - start;
-        if (hours < 0) hours += 24; // Gestisce turni notturni
-
-        document.getElementById('calculatedHours').textContent = hours.toFixed(2);
-    } else {
-        document.getElementById('calculatedHours').textContent = '0.00';
+        hours += hoursBetween(startTime, endTime);
     }
+
+    if (document.getElementById('splitShiftToggle').checked) {
+        const startTime2 = document.getElementById('startTime2').value;
+        const endTime2 = document.getElementById('endTime2').value;
+        if (startTime2 && endTime2) {
+            hours += hoursBetween(startTime2, endTime2);
+        }
+    }
+
+    document.getElementById('calculatedHours').textContent = hours.toFixed(2);
 }
 
 function parseTime(timeStr) {
     const [hours, minutes] = timeStr.split(':').map(Number);
     return hours + minutes / 60;
+}
+
+// Calcola le ore tra due orari HH:MM, gestendo i turni notturni (fine prima dell'inizio)
+function hoursBetween(startTime, endTime) {
+    const start = parseTime(startTime);
+    const end = parseTime(endTime);
+    let hours = end - start;
+    if (hours < 0) hours += 24;
+    return hours;
+}
+
+// Restituisce i turni di un giorno 'work' come array di { start, end } (uno o due se spezzato)
+function getShiftSegments(entry) {
+    const segments = [{ start: entry.startTime, end: entry.endTime }];
+    if (entry.startTime2 && entry.endTime2) {
+        segments.push({ start: entry.startTime2, end: entry.endTime2 });
+    }
+    return segments;
 }
 
 function saveTimeEntry() {
@@ -1303,14 +1347,23 @@ function saveTimeEntry() {
             return;
         }
 
-        const start = parseTime(startTime);
-        const end = parseTime(endTime);
-        let hours = end - start;
-        if (hours < 0) hours += 24;
-
         entry.startTime = startTime;
         entry.endTime = endTime;
-        entry.hours = hours;
+        entry.hours = hoursBetween(startTime, endTime);
+
+        if (document.getElementById('splitShiftToggle').checked) {
+            const startTime2 = document.getElementById('startTime2').value;
+            const endTime2 = document.getElementById('endTime2').value;
+
+            if (!startTime2 || !endTime2) {
+                alert('Inserisci orario di inizio e fine del secondo turno, oppure disattiva "Turno spezzato"');
+                return;
+            }
+
+            entry.startTime2 = startTime2;
+            entry.endTime2 = endTime2;
+            entry.hours += hoursBetween(startTime2, endTime2);
+        }
     } else {
         entry.hours = 0;
     }
@@ -1436,13 +1489,13 @@ function renderEmployeeTable() {
             if (entry) {
                 if (entry.type === 'work') {
                     cell.classList.add('work-cell');
-                    
+
                     // Formato compatto su mobile
                     const isMobile = window.innerWidth <= 480;
-                    const timeDisplay = isMobile 
-                        ? `${entry.startTime.substring(0,5)}-${entry.endTime.substring(0,5)}`
-                        : `${entry.startTime}-${entry.endTime}`;
-                    
+                    const timeDisplay = getShiftSegments(entry)
+                        .map(s => isMobile ? `${s.start.substring(0,5)}-${s.end.substring(0,5)}` : `${s.start}-${s.end}`)
+                        .join(isMobile ? ' / ' : '<br>');
+
                     cell.innerHTML = `
                         <div class="cell-content">
                             <div class="cell-time">${timeDisplay}</div>
@@ -1598,7 +1651,8 @@ async function exportTableViewToExcel(month) {
             
             if (entry) {
                 if (entry.type === 'work' && entry.hours) {
-                    rowData.push(`${entry.hours.toFixed(1)}h (${entry.startTime}-${entry.endTime})`);
+                    const orari = getShiftSegments(entry).map(s => `${s.start}-${s.end}`).join(', ');
+                    rowData.push(`${entry.hours.toFixed(1)}h (${orari})`);
                 } else if (entry.type === 'ferie') {
                     rowData.push('FERIE');
                 } else if (entry.type === 'rol') {
@@ -1876,7 +1930,7 @@ async function exportCalendarToExcel(username, month) {
         if (entry) {
             let row;
             if (entry.type === 'work' && entry.hours) {
-                const orario = `${entry.startTime} - ${entry.endTime}`;
+                const orario = getShiftSegments(entry).map(s => `${s.start} - ${s.end}`).join(' / ');
                 row = worksheet.addRow([dateFormatted, 'Lavoro', orario, entry.hours.toFixed(1)]);
                 totalHours += entry.hours;
                 row.alignment = { horizontal: 'center', vertical: 'middle' };

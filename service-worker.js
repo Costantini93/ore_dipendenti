@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ore-dipendenti-v20';  // ← Incrementato: orario inizio/fine turno ora con menu a tendina invece dell'orologio nativo
+const CACHE_NAME = 'ore-dipendenti-v21';  // ← Incrementato: supporto turno spezzato (due turni nello stesso giorno)
 const urlsToCache = [
   './',
   './index.html',
