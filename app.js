@@ -246,13 +246,16 @@ async function seedUmeshNovember2026() {
         if (Object.keys(toWrite).length > 0) {
             await dbRef.timeEntries.child('umesh').update(toWrite);
             console.log('✅ Import orari Umesh novembre completato, giorni scritti:', Object.keys(toWrite));
+            alert(`Import ore Umesh (novembre): scritti ${Object.keys(toWrite).length} giorni su Firebase.`);
         } else {
             console.log('ℹ️ Import orari Umesh novembre: nessun giorno da scrivere (già presenti)');
+            alert('Import ore Umesh (novembre): nessun giorno scritto, risultavano già tutti presenti.');
         }
 
         localStorage.setItem(FLAG_KEY, 'done');
     } catch (err) {
         console.error('❌ Errore import orari Umesh novembre:', err);
+        alert('Import ore Umesh (novembre) FALLITO: ' + (err && err.message ? err.message : err));
     }
 }
 

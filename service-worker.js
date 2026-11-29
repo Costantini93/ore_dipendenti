@@ -1,10 +1,10 @@
-const CACHE_NAME = 'ore-dipendenti-v23';  // ← Incrementato: import one-shot orari Umesh novembre 2026
+const CACHE_NAME = 'ore-dipendenti-v24';  // ← Incrementato: avviso visibile con esito import orari Umesh
 const urlsToCache = [
   './',
   './index.html',
-  './styles.css?v=23',
-  './app.js?v=23',
-  './firebase-config.js?v=23',
+  './styles.css?v=24',
+  './app.js?v=24',
+  './firebase-config.js?v=24',
   './icon-192.png',
   './icon-512.png'
 ];
