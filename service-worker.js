@@ -1,10 +1,10 @@
-const CACHE_NAME = 'ore-dipendenti-v26';  // ← Incrementato: aggiunti Tharindu e Sahas (Cucina), import ore Sahas novembre
+const CACHE_NAME = 'ore-dipendenti-v27';  // ← Incrementato: Gestione Utenti ora ricarica la lista ad ogni apertura
 const urlsToCache = [
   './',
   './index.html',
-  './styles.css?v=26',
-  './app.js?v=26',
-  './firebase-config.js?v=26',
+  './styles.css?v=27',
+  './app.js?v=27',
+  './firebase-config.js?v=27',
   './icon-192.png',
   './icon-512.png'
 ];

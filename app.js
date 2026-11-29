@@ -568,6 +568,7 @@ function initApp() {
 
     if (usersManagementBtn) {
         usersManagementBtn.addEventListener('click', () => {
+            renderUsersList();
             adminUserManagement.style.display = 'flex';
         });
     }
