@@ -1,10 +1,10 @@
-const CACHE_NAME = 'ore-dipendenti-v24';  // ← Incrementato: avviso visibile con esito import orari Umesh
+const CACHE_NAME = 'ore-dipendenti-v25';  // ← Incrementato: fix overflow griglia calendario su Samsung Internet + zoom schermo Android
 const urlsToCache = [
   './',
   './index.html',
-  './styles.css?v=24',
-  './app.js?v=24',
-  './firebase-config.js?v=24',
+  './styles.css?v=25',
+  './app.js?v=25',
+  './firebase-config.js?v=25',
   './icon-192.png',
   './icon-512.png'
 ];
