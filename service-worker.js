@@ -1,10 +1,10 @@
-const CACHE_NAME = 'ore-dipendenti-v28';  // ← Incrementato: import ore Tharindu novembre
+const CACHE_NAME = 'ore-dipendenti-v29';  // ← Incrementato: aggiunto Asanka (Cucina) e import ore novembre
 const urlsToCache = [
   './',
   './index.html',
-  './styles.css?v=28',
-  './app.js?v=28',
-  './firebase-config.js?v=28',
+  './styles.css?v=29',
+  './app.js?v=29',
+  './firebase-config.js?v=29',
   './icon-192.png',
   './icon-512.png'
 ];
